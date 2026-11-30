@@ -7,22 +7,22 @@ ARG S6_VERBOSITY=1
 # Nothing is compiled here any more. The Alpine base below and its apk
 # packages are NOT pinned to a digest and will float to whatever `apk add`
 # resolves at build time.
-FROM ghcr.io/webtor-io/torrent-store:master@sha256:a5a4d1340859c182c3cb1d17624a8142ad3a3da04c0f1ffc622f1b65a2c77cbc AS torrent-store
+FROM ghcr.io/webtor-io/torrent-store:master@sha256:bde2238f28a7b00204a86a47375ecae3d642a352ac4fd213a5b1603bd0f69680 AS torrent-store
 FROM ghcr.io/webtor-io/magnet2torrent:master@sha256:bf6b1378a4ed5df1d40703e2d9d8cac2641db84ccec67c71f8272479ff1d60d6 AS magnet2torrent
 FROM ghcr.io/webtor-io/external-proxy:master@sha256:0467ae47db9ea0fece5f7861573a20097b4fec91fe09f13eb3c2b702196fb875 AS external-proxy
-FROM ghcr.io/webtor-io/torrent-web-seeder:master@sha256:5d36ae47790c1cea430ff2c6eb3bbcbf17db996599740eaeedc851e796cd1acf AS torrent-web-seeder
+FROM ghcr.io/webtor-io/torrent-web-seeder:master@sha256:b07291ddcf5bb994fb65acc87fd8d6f652c4979f0c3ca1fdd0f00605369bd282 AS torrent-web-seeder
 FROM ghcr.io/webtor-io/torrent-web-seeder-cleaner:main@sha256:d839cc3bb114ef1c1c2718bcbc8a490d75a4deca6207d569d23e6163485a78f8 AS torrent-web-seeder-cleaner
-FROM ghcr.io/webtor-io/content-transcoder:master@sha256:4b6b703e315a7a1d4fbf55318cbae5ccc088834b4eb56070f06392247d1c0ea4 AS content-transcoder
-FROM ghcr.io/webtor-io/content-prober:master@sha256:3bd658a5dfb8ab64bb6ffa46346b043436eb73473a3bf024dccc0fe333a9e400 AS content-prober
-FROM ghcr.io/webtor-io/torrent-archiver:master@sha256:098976aca0476e3b8a217c96804ecfb801e40b56cd409b5dd077ec29210df860 AS torrent-archiver
+FROM ghcr.io/webtor-io/content-transcoder:master@sha256:04ef610733aeb06322d77f51eabaaf9bce9faeec3a7cf38ef85abebef27101c8 AS content-transcoder
+FROM ghcr.io/webtor-io/content-prober:master@sha256:d0ba22539499421bde80bfd63e84f3e60f6ff433dd934d8e82ee697fa3038498 AS content-prober
+FROM ghcr.io/webtor-io/torrent-archiver:master@sha256:cd066c70195ef66b8dacd8c71784ef588d259742f64dfd64d628a91a082d1ca0 AS torrent-archiver
 FROM ghcr.io/webtor-io/srt2vtt:master@sha256:084bc8b1810768242a6c986345f7b7e0e5b162921333b4114241605e3a6cfa86 AS srt2vtt
 FROM ghcr.io/webtor-io/subtitle-translate:master@sha256:09c5590b171e81654ef640e2c0a2609b2578e5ed0a9f2849b8ffa9edf308fb98 AS subtitle-translate
 FROM ghcr.io/webtor-io/video-info:master@sha256:e46649680fd6662c9f8050e1dcc3884fe81463e6457113000be0fae82870a881 AS video-info
-FROM ghcr.io/webtor-io/torrent-http-proxy:master@sha256:7cde048a6bc319586a14eeb233c314d4117bed00f25a3c5a160384d0cd7205b7 AS torrent-http-proxy
-FROM ghcr.io/webtor-io/rest-api:main@sha256:ab59f0ffb6566d1cde62e3c8f42c6b16b82135f717ee1b16aba97e71ec392803 AS rest-api
-FROM ghcr.io/webtor-io/web-ui:main@sha256:f1c01765dbf4a6cb1d3bbf313cfccc0192ac8f3206520536cf400526837c51df AS web-ui
+FROM ghcr.io/webtor-io/torrent-http-proxy:master@sha256:9831eea06063e3bcb2482952b30bf6898d6bb8ccc073a61bce94f65cf7c13438 AS torrent-http-proxy
+FROM ghcr.io/webtor-io/rest-api:main@sha256:d81ee0dec0a97c27070e3ea59d0017865174c7484f11d24836c1ad7f6ae17f5f AS rest-api
+FROM ghcr.io/webtor-io/web-ui:main@sha256:ef632e95e6ee2ddaaf7bb0784fb8591fc358dfc1833b974941e3b3b29b8c8039 AS web-ui
 FROM ghcr.io/webtor-io/nginx-vod:main@sha256:8a86365563d6f0312d9d542a56997375681b6ed808f3f2b0bc02fc280e422033 AS nginx-vod
-FROM ghcr.io/webtor-io/vault:main@sha256:b86b47d491ae2353db9904628da1a3199f078857b3eee8f8f20bfee0798ce3f7 AS vault
+FROM ghcr.io/webtor-io/vault:main@sha256:36ff49d9e74dcec1b09754618702634eac0c6d4e6ef74a2f1fd2a62dabfd5e9b AS vault
 
 # Not a webtor component: the S3 gateway backing /storage. Apache 2.0, one
 # static binary, and its posix backend keeps objects as ordinary files so a
