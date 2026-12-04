@@ -2,8 +2,9 @@
 # A web address in POST /resource (rest-api, magnet2torrent Probe).
 #   1. The shared container has no LINKS: links are off, an address is parsed
 #      as a torrent as before (400), and rest-api says so at startup.
-#   2. With LINKS=true, rest-api's LINK_DOORS is the host of DOMAIN. Its own
-#      container, since LINK_DOORS is read at startup.
+#   2. With LINKS=true, rest-api's LINK_DOORS and LINK_MEDIA_DOORS are the host
+#      of DOMAIN, and an explicit LINK_MEDIA_DOORS=off keeps media files off
+#      (torrent links only). Two containers, since both are read at startup.
 #
 # Asked of rest-api itself (127.0.0.1:8096 inside the container) with an
 # X-Token signed like web-ui signs it (HS256, API_SECRET, claim domain = host
@@ -14,7 +15,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/../lib.sh"
 
 name=webtor-smoke-links
 cleanup() {
-  docker rm -f "$name" >/dev/null 2>&1 || true
+  docker rm -f "$name" "$name-off" >/dev/null 2>&1 || true
 }
 trap cleanup EXIT
 
@@ -55,6 +56,17 @@ wait_for 60 "rest-api up" sh -c "docker exec $name /command/s6-svstat /run/servi
 x sh -c 'pid=$(pgrep -o -f "/app/rest-api serve") && tr "\0" "\n" </proc/$pid/environ | grep -qx "LINK_DOORS=media.example.lan"' \
   || fail "LINK_DOORS is not the lower-case host of DOMAIN in rest-api's environment"
 wait_for 30 "rest-api log line" sh -c "docker logs $name 2>&1 | grep -q 'links: on, LINK_DOORS=media.example.lan'"
+x sh -c 'pid=$(pgrep -o -f "/app/rest-api serve") && tr "\0" "\n" </proc/$pid/environ | grep -qx "LINK_MEDIA_DOORS=media.example.lan"' \
+  || fail "LINK_MEDIA_DOORS is not the lower-case host of DOMAIN in rest-api's environment"
+wait_for 30 "rest-api link media line" sh -c "docker logs $name 2>&1 | grep -q 'link media: on, LINK_MEDIA_DOORS=media.example.lan'"
+
+# An explicit LINK_MEDIA_DOORS=off keeps media files off while LINK_DOORS is still derived.
+docker run -d --name "$name-off" --network "${COMPOSE_PROJECT}_default" \
+  -e LINKS=true -e LINK_MEDIA_DOORS=off -e DOMAIN=https://Media.Example.lan:8443 "$WEBTOR_IMAGE" >/dev/null
+wait_for 240 "links off instance rest-api" sh -c "docker exec $name-off /command/s6-svstat /run/service/rest-api | grep -q '^up'"
+wait_for 60 "rest-api link media off line" sh -c "docker logs $name-off 2>&1 | grep -q 'link media: off, LINK_MEDIA_DOORS is empty'"
+docker exec "$name-off" sh -c 'pid=$(pgrep -o -f "/app/rest-api serve") && tr "\0" "\n" </proc/$pid/environ | grep -qx "LINK_DOORS=media.example.lan"' </dev/null \
+  || fail "LINK_DOORS was not derived next to LINK_MEDIA_DOORS=off"
 
 # The secret is read into a variable and signed here; it is never printed.
 secret="$(x sh -c '. /etc/webtor/secrets/api.env; printf %s "$API_SECRET"')" || fail "no API_SECRET in the container"
