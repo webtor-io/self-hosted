@@ -16,6 +16,13 @@ if [ -z "${OSDB_API_KEY:-}" ]; then
   VIDEO_INFO_SERVICE_HOST=
   VIDEO_INFO_SERVICE_PORT=0
 fi
+# Links (a web address in POST /resource): off unless LINKS=true, the switch
+# web-ui reads too. web-ui signs the host of DOMAIN into the claim domain, and
+# LINK_DOORS lets that door alone send web addresses. An explicit LINK_DOORS
+# is kept.
+if [ -z "${LINK_DOORS:-}" ] && [ "${LINKS:-false}" = "true" ]; then
+  LINK_DOORS="$(printf '%s' "$DOMAIN" | sed -E 's|^[A-Za-z][A-Za-z0-9+.-]*://||; s|[/?#].*$||; s|^.*@||; s|:[0-9]*$||; s|^\[(.*)\]$|\1|' | tr 'A-Z' 'a-z')"
+fi
 TORRENT_HTTP_PROXY_SERVICE_PORT=$WEB_PORT
 TORRENT_HTTP_PROXY_SERVICE_HOST=127.0.0.1
 WEB_PORT=$REST_API_SERVICE_PORT
