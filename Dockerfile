@@ -12,6 +12,9 @@ FROM ghcr.io/webtor-io/magnet2torrent:master@sha256:c8659c1d320ecca1608bc9f783d1
 FROM ghcr.io/webtor-io/external-proxy:master@sha256:0467ae47db9ea0fece5f7861573a20097b4fec91fe09f13eb3c2b702196fb875 AS external-proxy
 FROM ghcr.io/webtor-io/torrent-web-seeder:master@sha256:b07291ddcf5bb994fb65acc87fd8d6f652c4979f0c3ca1fdd0f00605369bd282 AS torrent-web-seeder
 FROM ghcr.io/webtor-io/torrent-web-seeder-cleaner:main@sha256:d839cc3bb114ef1c1c2718bcbc8a490d75a4deca6207d569d23e6163485a78f8 AS torrent-web-seeder-cleaner
+# PLACEHOLDER digest: the image does not exist in GHCR yet. Replace with the output of
+# `docker buildx imagetools inspect ghcr.io/webtor-io/link-seeder:main` (multi-arch) before building.
+FROM ghcr.io/webtor-io/link-seeder:main@sha256:0000000000000000000000000000000000000000000000000000000000000000 AS link-seeder
 FROM ghcr.io/webtor-io/content-transcoder:master@sha256:04ef610733aeb06322d77f51eabaaf9bce9faeec3a7cf38ef85abebef27101c8 AS content-transcoder
 FROM ghcr.io/webtor-io/content-prober:master@sha256:d0ba22539499421bde80bfd63e84f3e60f6ff433dd934d8e82ee697fa3038498 AS content-prober
 FROM ghcr.io/webtor-io/torrent-archiver:master@sha256:cd066c70195ef66b8dacd8c71784ef588d259742f64dfd64d628a91a082d1ca0 AS torrent-archiver
@@ -71,6 +74,7 @@ COPY --from=magnet2torrent /server ./magnet2torrent
 COPY --from=external-proxy /server ./external-proxy
 COPY --from=torrent-web-seeder /server ./torrent-web-seeder
 COPY --from=torrent-web-seeder-cleaner /server ./torrent-web-seeder-cleaner
+COPY --from=link-seeder /server ./link-seeder
 COPY --from=torrent-archiver /server ./torrent-archiver
 COPY --from=srt2vtt /server ./srt2vtt
 COPY --from=subtitle-translate /server ./subtitle-translate

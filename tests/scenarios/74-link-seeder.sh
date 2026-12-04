@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+# A link to a media file (link-seeder, the torrent-http-proxy edge for the link
+# class), with the built-in S3 and no abuse-store. The source is the compose
+# container `webseed` (a private address, hence LINK_SOURCES_ALLOW_PRIVATE).
+# LINK_MEDIA_DOORS is not set: the door is derived from DOMAIN.
+#   1. link-seeder is up, rest-api derived LINK_MEDIA_DOORS=localhost.
+#   2. POST /resource with the address -> an id of the link class.
+#   3. The file is listed and its download url is /link/<id>/<name>.
+#   4. A range and the whole file come back byte-exact.
+#   5. The legacy path /<id>/<name> serves the same bytes.
+#   6. The log has no address of the source.
+# Needs its own container: everything above is read at startup.
+source "$(dirname "${BASH_SOURCE[0]}")/../lib.sh"
+
+name=webtor-smoke-link-seeder
+cleanup() {
+  docker rm -f "$name" >/dev/null 2>&1 || true
+}
+trap cleanup EXIT
+
+docker rm -f "$name" >/dev/null 2>&1 || true
+docker run -d --name "$name" --network "${COMPOSE_PROJECT}_default" \
+  -e DOMAIN=http://localhost:18104 -e LINKS=true -e LINK_SOURCES_ALLOW_PRIVATE=true \
+  -p 18104:8080 "$WEBTOR_IMAGE" >/dev/null
+BASE_URL=http://localhost:18104
+rm -f "$_API_KEY_CACHE_FILE"
+
+wait_for 240 "link-seeder instance to boot" curl -fsS -o /dev/null "$BASE_URL/"
+x() { docker exec "$name" "$@" </dev/null; }
+wait_for 60 "link-seeder up" sh -c "docker exec $name /command/s6-svstat /run/service/link-seeder | grep -q '^up'"
+x sh -c 'pid=$(pgrep -o -f "/app/rest-api serve") && tr "\0" "\n" </proc/$pid/environ | grep -qx "LINK_MEDIA_DOORS=localhost"' \
+  || fail "LINK_MEDIA_DOORS is not derived from DOMAIN in rest-api's environment"
+wait_for 30 "link media line" sh -c "docker logs $name 2>&1 | grep -q 'link media: on, LINK_MEDIA_DOORS=localhost'"
+
+fixture="$FIXTURE_DIR/content/webtor-smoke/video.mp4"
+src='http://webseed/webtor-smoke/video.mp4'
+json_get() { # <json> <python expression over d>
+  printf '%s' "$1" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(eval(sys.argv[1]))' "$2"
+}
+
+resource="$(apiv1 POST /resource --data-binary "$src")" || fail "POST /resource with an address failed"
+id="$(json_get "$resource" 'd["id"]')"
+case "$id" in a71016d62482*) ;; *) fail "the resource id is not of the link class: $id" ;; esac
+
+listing="$(apiv1 GET "/resource/$id/list?path=/")" || fail "listing the link failed"
+file_id="$(printf '%s' "$listing" | python3 -c '
+import json,sys
+def walk(d):
+    for i in d.get("items", []) or []:
+        yield i
+        yield from walk(i)
+for i in walk(json.load(sys.stdin)):
+    if i.get("name") == "video.mp4":
+        print(i["id"]); break
+else:
+    sys.exit(1)')" || fail "video.mp4 is not in the listing: $listing"
+
+export_json="$(apiv1 GET "/resource/$id/export/$file_id")" || fail "export failed"
+url="$(json_get "$export_json" 'd["exports"]["download"]["url"]')"
+case "$url" in */link/"$id"/video.mp4*) ;; *) fail "the download url does not carry /link/$id/video.mp4" ;; esac
+
+size="$(wc -c <"$fixture" | tr -d ' ')"
+hdr="$(mktemp)"; body="$(mktemp)"
+trap 'rm -f "$hdr" "$body"; cleanup' EXIT
+code="$(curl -sS -r 0-0 -D "$hdr" -o "$body" -w '%{http_code}' "$url")" || fail "range request failed"
+assert_eq "$code" "206" "range status"
+tr -d '\r' <"$hdr" | grep -qi "^content-range: bytes 0-0/$size\$" || fail "Content-Range is not bytes 0-0/$size: $(cat "$hdr")"
+assert_eq "$(od -An -tx1 <"$body" | tr -d ' \n')" "$(head -c1 "$fixture" | od -An -tx1 | tr -d ' \n')" "first byte"
+
+wait_for 180 "the whole file" curl -fsS -o "$body" "$url"
+assert_eq "$(shasum -a 256 <"$body" | cut -d' ' -f1)" "$(shasum -a 256 <"$fixture" | cut -d' ' -f1)" "downloaded video.mp4 checksum"
+
+# Legacy form: the id straight after the host, no /link/.
+legacy="${url/\/link\/$id\//\/$id\/}"
+[ "$legacy" != "$url" ] || fail "could not build the legacy url from $url"
+code="$(curl -sS -r 0-0 -o "$body" -w '%{http_code}' "$legacy")" || fail "legacy range request failed"
+assert_eq "$code" "206" "legacy range status"
+assert_eq "$(od -An -tx1 <"$body" | tr -d ' \n')" "$(head -c1 "$fixture" | od -An -tx1 | tr -d ' \n')" "legacy first byte"
+
+logs="$(docker logs "$name" 2>&1 | grep -F '[link-seeder]')"
+grep -q 'link deny hosts: off, LINK_DENY_HOSTS_FILE is not set' <<<"$logs" || fail "no 'link deny hosts: off' line in the link-seeder log"
+if grep -q 'webseed/webtor-smoke' <<<"$logs"; then fail "the source address is in the link-seeder log"; fi
+
+echo "PASS: link-seeder"

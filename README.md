@@ -299,6 +299,33 @@ request ever uses them:
   had no S3 and kept torrents only inside the container, so many of those may
   be gone already.
 
+## Links to media files
+
+A web address can be added like a magnet: `POST /resource` with the address as
+the body. Links are off until you turn them on:
+
+```bash
+docker run -e LINKS=true -e DOMAIN=https://webtor.example.lan ... ghcr.io/webtor-io/self-hosted
+```
+
+- `LINKS=true` opens both kinds of address: links to torrents and links to
+  media files. `LINK_DOORS` (torrents) and `LINK_MEDIA_DOORS` (files) are
+  derived from the host of `DOMAIN`; an explicit value wins. Set
+  `LINK_MEDIA_DOORS=off` to accept torrent links only.
+- `LINK_SOURCES_ALLOW_PRIVATE=true` lets a link point at a source in your own
+  network. Loopback and link-local addresses are refused always.
+- The chunk cache lives in `/data` next to the seeder's files and is cleaned by
+  the same autocleaner (see above).
+- Links have no bans here: abuse-store is not in the image.
+
+Supported combinations (each one is covered by a smoke test):
+
+| Settings | Result |
+|---|---|
+| nothing | links are off |
+| `LINKS=true LINK_MEDIA_DOORS=off` | torrent links only (`73-links.sh`) |
+| `LINKS=true` | torrent links and media files, with the built-in S3 and no abuse-store (`74-link-seeder.sh`) |
+
 ## Notifications
 
 Webtor keeps an in-app notification feed — vault saves, vault content that is
