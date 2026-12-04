@@ -8,7 +8,7 @@ ARG S6_VERBOSITY=1
 # packages are NOT pinned to a digest and will float to whatever `apk add`
 # resolves at build time.
 FROM ghcr.io/webtor-io/torrent-store:master@sha256:bde2238f28a7b00204a86a47375ecae3d642a352ac4fd213a5b1603bd0f69680 AS torrent-store
-FROM ghcr.io/webtor-io/magnet2torrent:master@sha256:bf6b1378a4ed5df1d40703e2d9d8cac2641db84ccec67c71f8272479ff1d60d6 AS magnet2torrent
+FROM ghcr.io/webtor-io/magnet2torrent:master@sha256:c8659c1d320ecca1608bc9f783d11a4462908262e712a9c6ebf750468444138b AS magnet2torrent
 FROM ghcr.io/webtor-io/external-proxy:master@sha256:0467ae47db9ea0fece5f7861573a20097b4fec91fe09f13eb3c2b702196fb875 AS external-proxy
 FROM ghcr.io/webtor-io/torrent-web-seeder:master@sha256:b07291ddcf5bb994fb65acc87fd8d6f652c4979f0c3ca1fdd0f00605369bd282 AS torrent-web-seeder
 FROM ghcr.io/webtor-io/torrent-web-seeder-cleaner:main@sha256:d839cc3bb114ef1c1c2718bcbc8a490d75a4deca6207d569d23e6163485a78f8 AS torrent-web-seeder-cleaner
