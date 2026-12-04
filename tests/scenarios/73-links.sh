@@ -37,7 +37,9 @@ json_field() { printf '%s' "$1" | python3 -c 'import json,sys; print(json.load(s
 out="$(rest_post shared "")" || fail "POST /resource/ on the shared container failed"
 assert_eq "$(status_of "$out")" "400" "an address with links off ($(body_of "$out"))"
 case "$(body_of "$out")" in *"failed to parse torrent"*) ;; *) fail "an address with links off is not parsed as a torrent: $(body_of "$out")" ;; esac
-docker compose -f "$TESTS_DIR/docker-compose.yml" -p "$COMPOSE_PROJECT" logs webtor | grep -q 'links: off, LINK_DOORS is empty' \
+# A here-string, not a pipe: grep -q exits at the first match, and under
+# pipefail the writer's EPIPE would turn a found line into a failure.
+grep -q 'links: off, LINK_DOORS is empty' <<<"$(docker compose -f "$TESTS_DIR/docker-compose.yml" -p "$COMPOSE_PROJECT" logs webtor)" \
   || fail "no 'links: off, LINK_DOORS is empty' line in the log"
 
 # --- 2. LINKS=true: the door is the host of DOMAIN ---
