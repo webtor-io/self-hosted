@@ -8,7 +8,9 @@
 #   3. The file is listed and its download url is /link/<id>/<name>.
 #   4. A range and the whole file come back byte-exact.
 #   5. The legacy path /<id>/<name> serves the same bytes.
-#   6. The log has no address of the source.
+#   6. The stats stream (?stats) frames the file: its length, one 4 MiB piece,
+#      complete once read, and the source's host.
+#   7. The log has no address of the source.
 # Needs its own container: everything above is read at startup.
 source "$(dirname "${BASH_SOURCE[0]}")/../lib.sh"
 
@@ -69,6 +71,29 @@ assert_eq "$(od -An -tx1 <"$body" | tr -d ' \n')" "$(head -c1 "$fixture" | od -A
 
 wait_for 180 "the whole file" curl -fsS -o "$body" "$url"
 assert_eq "$(shasum -a 256 <"$body" | cut -d' ' -f1)" "$(shasum -a 256 <"$fixture" | cut -d' ' -f1)" "downloaded video.mp4 checksum"
+
+# The stats stream the resource page draws its panel from: an SSE frame of the
+# link (link-seeder answers ?stats itself, always 200). The file was read
+# whole above, so its one piece is in the cache.
+stats_url="$(json_get "$export_json" 'd["exports"]["torrent_client_stat"]["url"]')" || fail "no torrent_client_stat export: $export_json"
+stats_frame() {
+  # The stream never ends (a ping every 10 s): curl stops at --max-time with 28,
+  # and a pipe into python would trip pipefail, hence the variable.
+  local out
+  out="$(curl -sS -N --max-time 3 "$stats_url" 2>/dev/null || true)"
+  python3 -c '
+import json,sys
+size=int(sys.argv[1])
+for line in sys.stdin:
+    if line.startswith("data:"):
+        f=json.loads(line[5:])
+        p=f.get("pieces") or []
+        ok=(f.get("total")==size and len(p)==1 and p[0].get("complete") is True
+            and f.get("completed")==size and (f.get("source") or {}).get("host")=="webseed")
+        print(json.dumps(f)); sys.exit(0 if ok else 1)
+sys.exit(1)' "$size" <<<"$out"
+}
+wait_for 30 "a stats frame of the link with its piece complete" stats_frame
 
 # Legacy form: the id straight after the host, no /link/.
 legacy="${url/\/link\/$id\//\/$id\/}"
