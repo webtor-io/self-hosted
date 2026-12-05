@@ -18,10 +18,19 @@ if [ -z "${OSDB_API_KEY:-}" ]; then
 fi
 # Links (a web address in POST /resource): off unless LINKS=true, the switch
 # web-ui reads too. web-ui signs the host of DOMAIN into the claim domain, and
-# LINK_DOORS lets that door alone send web addresses. An explicit LINK_DOORS
-# is kept.
-if [ -z "${LINK_DOORS:-}" ] && [ "${LINKS:-false}" = "true" ]; then
-  LINK_DOORS="$(printf '%s' "$DOMAIN" | sed -E 's|^[A-Za-z][A-Za-z0-9+.-]*://||; s|[/?#].*$||; s|^.*@||; s|:[0-9]*$||; s|^\[(.*)\]$|\1|' | tr 'A-Z' 'a-z')"
+# the doors let that domain alone send web addresses: LINK_DOORS torrent links,
+# LINK_MEDIA_DOORS media files. An explicit LINK_DOORS is kept, and so is an
+# explicit LINK_MEDIA_DOORS. LINK_MEDIA_DOORS=off means "no media doors"
+# (torrent links only); empty or unset is derived from DOMAIN like LINK_DOORS
+# (with-contenv drops an empty variable, so empty cannot mean "off").
+if [ "${LINKS:-false}" = "true" ]; then
+  host="$(printf '%s' "$DOMAIN" | sed -E 's|^[A-Za-z][A-Za-z0-9+.-]*://||; s|[/?#].*$||; s|^.*@||; s|:[0-9]*$||; s|^\[(.*)\]$|\1|' | tr 'A-Z' 'a-z')"
+  [ -n "${LINK_DOORS:-}" ] || LINK_DOORS=$host
+  case "${LINK_MEDIA_DOORS:-}" in
+    off) LINK_MEDIA_DOORS= ;;
+    '') LINK_MEDIA_DOORS=$host ;;
+  esac
+  unset host
 fi
 TORRENT_HTTP_PROXY_SERVICE_PORT=$WEB_PORT
 TORRENT_HTTP_PROXY_SERVICE_HOST=127.0.0.1
