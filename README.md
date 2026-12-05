@@ -313,7 +313,9 @@ docker run -e LINKS=true -e DOMAIN=https://webtor.example.lan ... ghcr.io/webtor
   derived from the host of `DOMAIN`; an explicit value wins. Set
   `LINK_MEDIA_DOORS=off` to accept torrent links only.
 - `LINK_SOURCES_ALLOW_PRIVATE=true` lets a link point at a source in your own
-  network. Loopback and link-local addresses are refused always.
+  network. Loopback and link-local addresses are refused always. Enable it only
+  if you trust the instance's users with your network: any user can make the
+  instance request any host of your local network on ports 80 and 443.
 - The chunk cache lives in `/data` next to the seeder's files and is cleaned by
   the same autocleaner (see above).
 - Links have no bans here: abuse-store is not in the image.
