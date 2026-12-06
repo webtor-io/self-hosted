@@ -30,6 +30,9 @@ if [ "${LINKS:-false}" = "true" ]; then
     off) LINK_MEDIA_DOORS= ;;
     '') LINK_MEDIA_DOORS=$host ;;
   esac
+  # Our own host, as link-seeder derives it: a media file there is refused
+  # link_own on insertion, since link-seeder never reads it.
+  [ -n "${LINK_OWN_HOSTS:-}" ] || LINK_OWN_HOSTS=$host
   unset host
 fi
 TORRENT_HTTP_PROXY_SERVICE_PORT=$WEB_PORT

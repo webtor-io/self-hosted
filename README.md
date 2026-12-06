@@ -312,6 +312,9 @@ docker run -e LINKS=true -e DOMAIN=https://webtor.example.lan ... ghcr.io/webtor
   media files. `LINK_DOORS` (torrents) and `LINK_MEDIA_DOORS` (files) are
   derived from the host of `DOMAIN`; an explicit value wins. Set
   `LINK_MEDIA_DOORS=off` to accept torrent links only.
+- A link to a file this instance itself serves (the host of `DOMAIN`, or
+  `LINK_OWN_HOSTS` when set) is refused: such a file is already here, open the
+  torrent it came from.
 - `LINK_SOURCES_ALLOW_PRIVATE=true` lets a link point at a source in your own
   network. Loopback and link-local addresses are refused always. Enable it only
   if you trust the instance's users with your network: any user can make the

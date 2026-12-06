@@ -3,7 +3,8 @@
 # class), with the built-in S3 and no abuse-store. The source is the compose
 # container `webseed` (a private address, hence LINK_SOURCES_ALLOW_PRIVATE).
 # LINK_MEDIA_DOORS is not set: the door is derived from DOMAIN.
-#   1. link-seeder is up, rest-api derived LINK_MEDIA_DOORS=localhost.
+#   1. link-seeder is up, rest-api derived LINK_MEDIA_DOORS=localhost and
+#      LINK_OWN_HOSTS=localhost.
 #   2. POST /resource with the address -> an id of the link class.
 #   3. The file is listed and its download url is /link/<id>/<name>.
 #   4. A range and the whole file come back byte-exact.
@@ -33,6 +34,7 @@ wait_for 60 "link-seeder up" sh -c "docker exec $name /command/s6-svstat /run/se
 x sh -c 'pid=$(pgrep -o -f "/app/rest-api serve") && tr "\0" "\n" </proc/$pid/environ | grep -qx "LINK_MEDIA_DOORS=localhost"' \
   || fail "LINK_MEDIA_DOORS is not derived from DOMAIN in rest-api's environment"
 wait_for 30 "link media line" sh -c "docker logs $name 2>&1 | grep -q 'link media: on, LINK_MEDIA_DOORS=localhost'"
+wait_for 30 "link own hosts line" sh -c "docker logs $name 2>&1 | grep -q 'link own hosts: localhost'"
 
 fixture="$FIXTURE_DIR/content/webtor-smoke/video.mp4"
 src='http://webseed/webtor-smoke/video.mp4'
