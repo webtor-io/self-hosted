@@ -7,7 +7,7 @@ ARG S6_VERBOSITY=1
 # Nothing is compiled here any more. The Alpine base below and its apk
 # packages are NOT pinned to a digest and will float to whatever `apk add`
 # resolves at build time.
-FROM ghcr.io/webtor-io/torrent-store:master@sha256:902088f7505a53596e087da249fb7743019ae0145706b15bc82b7d91e394c70f AS torrent-store
+FROM ghcr.io/webtor-io/torrent-store:master@sha256:5eb3e399b414bc0f776bd594f945e121d00b9c61677d4f0e67f63aa0d0ac7fbc AS torrent-store
 FROM ghcr.io/webtor-io/magnet2torrent:master@sha256:a730d05e6119db1181fb09ef45df139a10d3543e8bdd4a1f0a228c8696d567a7 AS magnet2torrent
 FROM ghcr.io/webtor-io/external-proxy:master@sha256:0467ae47db9ea0fece5f7861573a20097b4fec91fe09f13eb3c2b702196fb875 AS external-proxy
 FROM ghcr.io/webtor-io/torrent-web-seeder:master@sha256:b07291ddcf5bb994fb65acc87fd8d6f652c4979f0c3ca1fdd0f00605369bd282 AS torrent-web-seeder
