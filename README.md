@@ -322,6 +322,12 @@ docker run -e LINKS=true -e DOMAIN=https://webtor.example.lan ... ghcr.io/webtor
 - The chunk cache lives in `/data` next to the seeder's files and is cleaned by
   the same autocleaner (see above).
 - Links have no bans here: abuse-store is not in the image.
+- Clips of video platforms (a post's video read through an extractor) are not
+  supported here: the image has no link-resolver and no Python. At startup
+  rest-api says `clips: off, LINK_RESOLVER_SERVICE_HOST is not set` and
+  link-seeder `clips: off, LINK_RESOLVER_LOCAL_SERVICE_HOST is not set`; the
+  address of a post goes the way of any web page (a magnet on it opens, a
+  link to a media file plays).
 
 Supported combinations (each one is covered by a smoke test):
 
