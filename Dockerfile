@@ -7,12 +7,12 @@ ARG S6_VERBOSITY=1
 # Nothing is compiled here any more. The Alpine base below and its apk
 # packages are NOT pinned to a digest and will float to whatever `apk add`
 # resolves at build time.
-FROM ghcr.io/webtor-io/torrent-store:master@sha256:3dbb9fee40cd98569d29489906857ab59d17f1ddd3160ff82f49a889385fb32e AS torrent-store
+FROM ghcr.io/webtor-io/torrent-store:master@sha256:2bdb1ac820e498eab7d9b7a42c95e614fa256a88b92aea308a81797511341bcd AS torrent-store
 FROM ghcr.io/webtor-io/magnet2torrent:master@sha256:a730d05e6119db1181fb09ef45df139a10d3543e8bdd4a1f0a228c8696d567a7 AS magnet2torrent
 FROM ghcr.io/webtor-io/external-proxy:master@sha256:0467ae47db9ea0fece5f7861573a20097b4fec91fe09f13eb3c2b702196fb875 AS external-proxy
 FROM ghcr.io/webtor-io/torrent-web-seeder:master@sha256:3089ba85f59716c170ce9362e3645afc053cc1b463252e21f38b2eec5d78ff04 AS torrent-web-seeder
 FROM ghcr.io/webtor-io/torrent-web-seeder-cleaner:main@sha256:d839cc3bb114ef1c1c2718bcbc8a490d75a4deca6207d569d23e6163485a78f8 AS torrent-web-seeder-cleaner
-FROM ghcr.io/webtor-io/link-seeder:main@sha256:62c646b1dabd71a0be2b699ca679b0677f135e6d264c6aea73983b5791920187 AS link-seeder
+FROM ghcr.io/webtor-io/link-seeder:main@sha256:bdc9a113d6edbe8831fe2747fee267ed53b7b87e9159c20850e961f5cc6b6132 AS link-seeder
 FROM ghcr.io/webtor-io/content-transcoder:master@sha256:04ef610733aeb06322d77f51eabaaf9bce9faeec3a7cf38ef85abebef27101c8 AS content-transcoder
 FROM ghcr.io/webtor-io/content-prober:master@sha256:b9007d59ec746116605b622af56c646554d08a2e15d5fb0950762994b9d04bb0 AS content-prober
 FROM ghcr.io/webtor-io/torrent-archiver:master@sha256:cd066c70195ef66b8dacd8c71784ef588d259742f64dfd64d628a91a082d1ca0 AS torrent-archiver
@@ -20,8 +20,8 @@ FROM ghcr.io/webtor-io/srt2vtt:master@sha256:084bc8b1810768242a6c986345f7b7e0e5b
 FROM ghcr.io/webtor-io/subtitle-translate:master@sha256:f468376a2630b7f53b36a4fc095bf51220686412a086e40850e7dfa782936c5e AS subtitle-translate
 FROM ghcr.io/webtor-io/video-info:master@sha256:e46649680fd6662c9f8050e1dcc3884fe81463e6457113000be0fae82870a881 AS video-info
 FROM ghcr.io/webtor-io/torrent-http-proxy:master@sha256:1410a5a09c827d687a909b9fe5a73dd9c7b10bf163362318c305c633d2365349 AS torrent-http-proxy
-FROM ghcr.io/webtor-io/rest-api:main@sha256:323326045883e76606133a82619018d97453b10ba841100f9bf737419edf9dcd AS rest-api
-FROM ghcr.io/webtor-io/web-ui:main@sha256:5ed6ddc3b675b8689ece093463f16a0373ca34ee57833420e755208769db1a18 AS web-ui
+FROM ghcr.io/webtor-io/rest-api:main@sha256:847ebdbd0ad50235615ac72e85b098154c885075bcb4424d4e14d5b214857e3a AS rest-api
+FROM ghcr.io/webtor-io/web-ui:main@sha256:f7804630c795ead316e293ce0c4d002c0049805c803c5fe51220f637bbe8067b AS web-ui
 FROM ghcr.io/webtor-io/nginx-vod:main@sha256:8a86365563d6f0312d9d542a56997375681b6ed808f3f2b0bc02fc280e422033 AS nginx-vod
 FROM ghcr.io/webtor-io/vault:main@sha256:36ff49d9e74dcec1b09754618702634eac0c6d4e6ef74a2f1fd2a62dabfd5e9b AS vault
 

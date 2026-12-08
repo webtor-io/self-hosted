@@ -11,7 +11,7 @@
 #   5. The legacy path /<id>/<name> serves the same bytes.
 #   6. The stats stream (?stats) frames the file: its length, one 4 MiB piece,
 #      complete once read, and the source's host.
-#   7. The log has no address of the source.
+#   7. The log has no address of the source; rest-api and link-seeder say clips are off (no link-resolver in the image).
 # Needs its own container: everything above is read at startup.
 source "$(dirname "${BASH_SOURCE[0]}")/../lib.sh"
 
@@ -106,6 +106,9 @@ assert_eq "$(od -An -tx1 <"$body" | tr -d ' \n')" "$(head -c1 "$fixture" | od -A
 
 logs="$(docker logs "$name" 2>&1 | grep -F '[link-seeder]')"
 grep -q 'link deny hosts: off, LINK_DENY_HOSTS_FILE is not set' <<<"$logs" || fail "no 'link deny hosts: off' line in the link-seeder log"
+grep -q 'clips: off, LINK_RESOLVER_LOCAL_SERVICE_HOST is not set' <<<"$logs" || fail "no 'clips: off' line in the link-seeder log"
+grep -Eq 'clips: off, (LINK_RESOLVER_SERVICE_HOST|LINK_PLATFORMS_FILE) is not set' <<<"$(docker logs "$name" 2>&1 | grep -F '[rest-api]')" \
+  || fail "no 'clips: off' line in the rest-api log"
 if grep -q 'webseed/webtor-smoke' <<<"$logs"; then fail "the source address is in the link-seeder log"; fi
 
 echo "PASS: link-seeder"
