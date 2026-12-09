@@ -13,7 +13,9 @@
 #      complete once read, and the source's host.
 #   7. The log has no address of the source; rest-api and link-seeder say clips are off (no link-resolver in the image).
 #   8. Vault copies of links are off in this image: Vault, rest-api and
-#      web-ui say so at startup (README, "Links to media files").
+#      web-ui say so at startup (README, "Links to media files"). The
+#      VAULT_URL and VAULT_TORRENTS set below never reach rest-api, and its
+#      log says they were dropped.
 # Needs its own container: everything above is read at startup.
 source "$(dirname "${BASH_SOURCE[0]}")/../lib.sh"
 
@@ -26,6 +28,7 @@ trap cleanup EXIT
 docker rm -f "$name" >/dev/null 2>&1 || true
 docker run -d --name "$name" --network "${COMPOSE_PROJECT}_default" \
   -e DOMAIN=http://localhost:18104 -e LINKS=true -e LINK_SOURCES_ALLOW_PRIVATE=true \
+  -e VAULT_URL=http://127.0.0.1:8100 -e VAULT_TORRENTS=true \
   -p 18104:8080 "$WEBTOR_IMAGE" >/dev/null
 BASE_URL=http://localhost:18104
 rm -f "$_API_KEY_CACHE_FILE"
@@ -111,6 +114,10 @@ grep -q 'link deny hosts: off, LINK_DENY_HOSTS_FILE is not set' <<<"$logs" || fa
 grep -q 'clips: off, LINK_RESOLVER_LOCAL_SERVICE_HOST is not set' <<<"$logs" || fail "no 'clips: off' line in the link-seeder log"
 grep -Eq 'clips: off, (LINK_RESOLVER_SERVICE_HOST|LINK_PLATFORMS_FILE) is not set' <<<"$(docker logs "$name" 2>&1 | grep -F '[rest-api]')" \
   || fail "no 'clips: off' line in the rest-api log"
+x sh -c 'pid=$(pgrep -o -f "/app/rest-api serve") || exit 2; ! tr "\0" "\n" </proc/$pid/environ | grep -Eq "^VAULT_(URL|TORRENTS)="' \
+  || fail "VAULT_URL or VAULT_TORRENTS reached rest-api's environment"
+grep -q 'VAULT_URL and VAULT_TORRENTS are not supported in this image' <<<"$(docker logs "$name" 2>&1 | grep -F '[rest-api]')" \
+  || fail "no line in the rest-api log that VAULT_URL and VAULT_TORRENTS were dropped"
 wait_for 120 "vault mod off line" sh -c "docker logs $name 2>&1 | grep -F '[vault]' | grep -q 'vault mod: off, MOD_PORT is not set'"
 grep -q 'vault copies: off, VAULT_URL is not set' <<<"$(docker logs "$name" 2>&1 | grep -F '[rest-api]')" \
   || fail "no 'vault copies: off' line in the rest-api log"
