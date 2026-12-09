@@ -12,6 +12,8 @@
 #   6. The stats stream (?stats) frames the file: its length, one 4 MiB piece,
 #      complete once read, and the source's host.
 #   7. The log has no address of the source; rest-api and link-seeder say clips are off (no link-resolver in the image).
+#   8. Vault copies of links are off in this image: Vault, rest-api and
+#      web-ui say so at startup (README, "Links to media files").
 # Needs its own container: everything above is read at startup.
 source "$(dirname "${BASH_SOURCE[0]}")/../lib.sh"
 
@@ -109,6 +111,11 @@ grep -q 'link deny hosts: off, LINK_DENY_HOSTS_FILE is not set' <<<"$logs" || fa
 grep -q 'clips: off, LINK_RESOLVER_LOCAL_SERVICE_HOST is not set' <<<"$logs" || fail "no 'clips: off' line in the link-seeder log"
 grep -Eq 'clips: off, (LINK_RESOLVER_SERVICE_HOST|LINK_PLATFORMS_FILE) is not set' <<<"$(docker logs "$name" 2>&1 | grep -F '[rest-api]')" \
   || fail "no 'clips: off' line in the rest-api log"
+wait_for 120 "vault mod off line" sh -c "docker logs $name 2>&1 | grep -F '[vault]' | grep -q 'vault mod: off, MOD_PORT is not set'"
+grep -q 'vault copies: off, VAULT_URL is not set' <<<"$(docker logs "$name" 2>&1 | grep -F '[rest-api]')" \
+  || fail "no 'vault copies: off' line in the rest-api log"
+grep -q 'link vault: off, LINK_VAULT is not set' <<<"$(docker logs "$name" 2>&1 | grep -F '[web-ui]')" \
+  || fail "no 'link vault: off' line in the web-ui log"
 if grep -q 'webseed/webtor-smoke' <<<"$logs"; then fail "the source address is in the link-seeder log"; fi
 
 echo "PASS: link-seeder"
