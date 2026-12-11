@@ -328,6 +328,15 @@ docker run -e LINKS=true -e DOMAIN=https://webtor.example.lan ... ghcr.io/webtor
   link-seeder `clips: off, LINK_RESOLVER_LOCAL_SERVICE_HOST is not set`; the
   address of a post goes the way of any web page (a magnet on it opens, a
   link to a media file plays).
+- A link's file is not saved to Vault here: the image sets none of Vault's
+  `MOD_PORT`, rest-api's `VAULT_URL` and web-ui's `LINK_VAULT`. At startup Vault
+  says `vault mod: off, MOD_PORT is not set`, rest-api `vault copies: off,
+  VAULT_URL is not set` and web-ui `link vault: off, LINK_VAULT is not set`;
+  "Save to Vault" on a link answers `link_vault` (HTTP 422 in the API). A
+  `LINK_VAULT` you set is dropped, with a line in web-ui's log; so are
+  `VAULT_URL` and `VAULT_TORRENTS`, with a line in rest-api's log. Torrents
+  saved to Vault are served by the seeder, as before: rest-api adds `~v` to no
+  export.
 
 Supported combinations (each one is covered by a smoke test):
 

@@ -19,6 +19,18 @@ WEB_PORT=$WEB_UI_SERVICE_PORT
 if [ "${USE_VAULT:-true}" = "false" ]; then
   VAULT_SERVICE_HOST=
 fi
+# A link's copy in Vault (LINK_VAULT, url-import E3) needs Vault's ~v mod
+# (MOD_PORT), thp's v entry and rest-api's VAULT_URL; this image sets none of
+# them. web-ui cannot check that: a pledge would be taken, paid and stored, and
+# nobody would serve the copy. Any value web-ui reads as on, or cannot read,
+# is dropped here, with a line in web-ui's log.
+case "${LINK_VAULT:-}" in
+  ''|0|f|F|false|FALSE|False) ;;
+  *)
+    echo "LINK_VAULT is not supported in this image: copies of links need Vault's mod and thp's v entry" | s6-log p"[web-ui]" 1
+    LINK_VAULT=
+    ;;
+esac
 # AI subtitles follow the AI-features contract (README, "Configuring AI
 # features"): the switch alone enables nothing without an AI key
 # (ANTHROPIC_API_KEY or OPENAI_API_KEY), and a key alone enables nothing
