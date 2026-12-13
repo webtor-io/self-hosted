@@ -1,6 +1,10 @@
 default:
   name: torrent-web-seeder
   endpointsProvider: Environment
+link-seeder:
+  name: link-seeder
+  endpointsProvider: Environment
+  idPrefix: a71016d62482
 vod:
   name: nginx-vod
   endpointsProvider: Environment

@@ -1,0 +1,8 @@
+#!/command/with-contenv sh
+set -a
+source /etc/webtor/common.env
+WEB_PORT=$LINK_SEEDER_SERVICE_PORT
+# Our own host: a link whose source is our own export link is a loop.
+LINK_OWN_HOSTS="${LINK_OWN_HOSTS:-$(printf '%s' "$DOMAIN" | sed -E 's|^[A-Za-z][A-Za-z0-9+.-]*://||; s|[/?#].*$||; s|^.*@||; s|:[0-9]*$||; s|^\[(.*)\]$|\1|' | tr 'A-Z' 'a-z')}"
+set +a
+/app/link-seeder 2>&1 | s6-log p"[link-seeder]" 1

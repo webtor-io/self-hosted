@@ -16,6 +16,33 @@ if [ -z "${OSDB_API_KEY:-}" ]; then
   VIDEO_INFO_SERVICE_HOST=
   VIDEO_INFO_SERVICE_PORT=0
 fi
+# Links (a web address in POST /resource): off unless LINKS=true, the switch
+# web-ui reads too. web-ui signs the host of DOMAIN into the claim domain, and
+# the doors let that domain alone send web addresses: LINK_DOORS torrent links,
+# LINK_MEDIA_DOORS media files. An explicit LINK_DOORS is kept, and so is an
+# explicit LINK_MEDIA_DOORS. LINK_MEDIA_DOORS=off means "no media doors"
+# (torrent links only); empty or unset is derived from DOMAIN like LINK_DOORS
+# (with-contenv drops an empty variable, so empty cannot mean "off").
+if [ "${LINKS:-false}" = "true" ]; then
+  host="$(printf '%s' "$DOMAIN" | sed -E 's|^[A-Za-z][A-Za-z0-9+.-]*://||; s|[/?#].*$||; s|^.*@||; s|:[0-9]*$||; s|^\[(.*)\]$|\1|' | tr 'A-Z' 'a-z')"
+  [ -n "${LINK_DOORS:-}" ] || LINK_DOORS=$host
+  case "${LINK_MEDIA_DOORS:-}" in
+    off) LINK_MEDIA_DOORS= ;;
+    '') LINK_MEDIA_DOORS=$host ;;
+  esac
+  # Our own host, as link-seeder derives it: a media file there is refused
+  # link_own on insertion, since link-seeder never reads it.
+  [ -n "${LINK_OWN_HOSTS:-}" ] || LINK_OWN_HOSTS=$host
+  unset host
+fi
+# Copies in Vault (VAULT_URL, VAULT_TORRENTS: ~v on exports, url-import E3/P3)
+# need Vault's ~v mod (MOD_PORT) and thp's v entry; this image sets neither, so
+# a ~v address would be one thp cannot route. Both are dropped here, with a
+# line in rest-api's log when either was set.
+if [ -n "${VAULT_URL:-}${VAULT_TORRENTS:-}" ]; then
+  echo "VAULT_URL and VAULT_TORRENTS are not supported in this image: copies in Vault need Vault's mod and thp's v entry" | s6-log p"[rest-api]" 1
+fi
+unset VAULT_URL VAULT_TORRENTS
 TORRENT_HTTP_PROXY_SERVICE_PORT=$WEB_PORT
 TORRENT_HTTP_PROXY_SERVICE_HOST=127.0.0.1
 WEB_PORT=$REST_API_SERVICE_PORT
