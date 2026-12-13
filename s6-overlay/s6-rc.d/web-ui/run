@@ -12,8 +12,10 @@ WEBTOR_API_SECRET=$API_SECRET
 # us. It is the browser's address only: web-ui's own upload calls (the write
 # token, the seal before a Vault pledge, the delete) go to rest-api's
 # /internal/uploads, and rest-api reaches the seeder through its in-container
-# proxy target (rest-api/run). Not overridable: an empty UPLOAD_URL turns
-# uploads off in web-ui, and this image has no such switch.
+# proxy target (rest-api/run). Not overridable, like EXPORT_DOMAIN: that
+# location under DOMAIN is the image's one door to torrent-http-proxy, and the
+# upload plays back through it, so an address of its own could only disagree
+# with DOMAIN.
 UPLOAD_URL=${DOMAIN%/}/torrent-http-proxy
 TORRENT_HTTP_PROXY_SERVICE_PORT=$WEB_PORT
 TORRENT_HTTP_PROXY_SERVICE_HOST=127.0.0.1

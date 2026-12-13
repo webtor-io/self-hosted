@@ -4,7 +4,9 @@
 # 72-torrent-store-no-s3.sh.
 #
 #   1. The browser's address comes from DOMAIN: an UPLOAD_URL in the
-#      container's environment is not taken (empty would turn uploads off).
+#      container's environment is not taken. nginx's /torrent-http-proxy/
+#      under DOMAIN is the image's one door to torrent-http-proxy, export
+#      links take it too, and another address could only disagree with it.
 #   2. An upload the autocleaner removed is 404, not a Vault error: the
 #      seeder must not ask a Vault that does not run.
 #   3. rest-api reads the manifest (step 2) and sends the delete although
