@@ -356,10 +356,11 @@ stream or download them like a torrent. There is nothing to configure, but:
 
 - The browser sends the files to `$DOMAIN/torrent-http-proxy`, so `DOMAIN`
   must be the address browsers open (see
-  [Setting a Custom Domain](#setting-a-custom-domain)). Saving an upload to
-  Vault and deleting it are the instance's own calls and stay inside the
-  container: a host port other than 8080 (`-p 8085:8080`) or a name that
-  resolves only outside the container works.
+  [Setting a Custom Domain](#setting-a-custom-domain)). Everything else the
+  instance does with an upload (listing it, saving it to Vault, deleting it)
+  goes from the web UI through the API service and torrent-http-proxy to the
+  seeder and stays inside the container: a host port other than 8080 (`-p 8085:8080`) or
+  a name that resolves only outside the container works.
 - Files go up in parts of up to 16 MiB. A reverse proxy in front of the
   instance must accept request bodies that large (nginx:
   `client_max_body_size 20m;`), or every upload fails.

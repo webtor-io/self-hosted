@@ -4,12 +4,13 @@
 # 72-torrent-store-no-s3.sh.
 #
 #   1. The browser's address comes from DOMAIN: an UPLOAD_URL in the
-#      container's environment is not taken (web-ui's own calls keep its path,
-#      and only /torrent-http-proxy/ leads to torrent-http-proxy in here).
+#      container's environment is not taken (empty would turn uploads off).
 #   2. An upload the autocleaner removed is 404, not a Vault error: the
 #      seeder must not ask a Vault that does not run.
-#   3. The delete works although DOMAIN does not open from inside the
-#      container: web-ui sends it to the in-container proxy address.
+#   3. rest-api reads the manifest (step 2) and sends the delete although
+#      DOMAIN does not open from inside the container: web-ui asks rest-api's
+#      /internal/uploads, and rest-api goes to its in-container proxy target,
+#      not to DOMAIN.
 source "$(dirname "${BASH_SOURCE[0]}")/../lib.sh"
 
 name=webtor-smoke-novault
@@ -21,12 +22,12 @@ cleanup() {
 trap cleanup EXIT
 
 docker rm -f "$name" >/dev/null 2>&1 || true
-docker run -d --name "$name" -e USE_VAULT=false -e DOMAIN=http://localhost:18098 \
-  -e UPLOAD_URL=http://127.0.0.1:1/x -p 18098:8080 "$WEBTOR_IMAGE" >/dev/null
-BASE_URL=http://localhost:18098
+docker run -d --name "$name" -e USE_VAULT=false -e DOMAIN=http://localhost:18096 \
+  -e UPLOAD_URL=http://127.0.0.1:1/x -p 18096:8080 "$WEBTOR_IMAGE" >/dev/null
+BASE_URL=http://localhost:18096
 wait_for 240 "no-Vault instance to boot" curl -fsS -o /dev/null "$BASE_URL/"
 
-# jget, upload_token and upload_delete: copies from 73-uploads.sh.
+# jget, upload_token and upload_delete: copies from 75-uploads.sh.
 jget() {
   local doc="$1" expr="$2" what="$3" val
   if ! val="$(printf '%s' "$doc" | python3 -c "

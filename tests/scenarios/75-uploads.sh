@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # A user's own upload end to end in the shared container: web-ui grants a
-# write token, the browser's parts go through nginx and torrent-http-proxy to
-# the seeder, the files play back through an export link, and web-ui's own
-# calls (the seal before a Vault pledge, the delete) reach the seeder.
+# write token rest-api issued, the browser's parts go through nginx and
+# torrent-http-proxy to the seeder, the files play back through an export
+# link, and web-ui's own calls (the seal before a Vault pledge, the delete)
+# reach the seeder through rest-api's /internal/uploads.
 #
 # What is checked, in order:
 #   1. The seeder, rest-api and web-ui each log "uploads: on".
@@ -170,8 +171,9 @@ for pad in %20 %09; do
 done
 
 # --- 7. web-ui's own calls: seal on a pledge, then delete -------------------
-# They go to the in-container proxy address (USE_INTERNAL_TORRENT_HTTP_PROXY),
-# not to DOMAIN, so the host port does not matter here.
+# web-ui sends them to rest-api's /internal/uploads, and rest-api to its
+# in-container proxy target, not to DOMAIN (76-uploads-no-vault.sh checks that
+# on another host port).
 vault_files() { webtor_exec sh -c 'find /storage/vault -type f | wc -l' </dev/null | tr -d ' \r'; }
 before="$(vault_files)"
 apiv1_json POST /vault/pledges --data-binary "{\"resource_id\":\"$id\"}" >/dev/null || fail "pledge of an upload was rejected"
