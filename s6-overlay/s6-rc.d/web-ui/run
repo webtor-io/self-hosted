@@ -6,6 +6,17 @@ source /etc/webtor/secrets/s3.env
 source /etc/webtor/secrets/session.env
 WEBTOR_API_KEY=$API_KEY
 WEBTOR_API_SECRET=$API_SECRET
+# Browsers PUT upload parts here: nginx routes /torrent-http-proxy/ to
+# torrent-http-proxy, the address export links take too (EXPORT_DOMAIN and
+# EXPORT_PATH_PREFIX in rest-api/run), so DOMAIN must be how browsers reach
+# us. It is the browser's address only: web-ui's own upload calls (the write
+# token, the seal before a Vault pledge, the delete) go to rest-api's
+# /internal/uploads, and rest-api reaches the seeder through its in-container
+# proxy target (rest-api/run). Not overridable, like EXPORT_DOMAIN: that
+# location under DOMAIN is the image's one door to torrent-http-proxy, and the
+# upload plays back through it, so an address of its own could only disagree
+# with DOMAIN.
+UPLOAD_URL=${DOMAIN%/}/torrent-http-proxy
 TORRENT_HTTP_PROXY_SERVICE_PORT=$WEB_PORT
 TORRENT_HTTP_PROXY_SERVICE_HOST=127.0.0.1
 WEB_PORT=$WEB_UI_SERVICE_PORT
