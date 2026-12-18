@@ -119,6 +119,16 @@ split_status() {
   STATUS="${1##*HTTPSTATUS:}"
   BODY="${1%HTTPSTATUS:*}"
 }
+# Root listing: the four library dirs, plus "collections" since web-ui put
+# collections in WebDAV (web-ui#174, 13.12). Both sets pass so a web-ui bump
+# either side of that change stays green; any other extra or missing entry
+# fails.
+assert_root_names() {
+  case "$1" in
+    "all movies series torrents" | "all collections movies series torrents") : ;;
+    *) fail "$2 (got '$1', want 'all movies series torrents' or 'all collections movies series torrents')" ;;
+  esac
+}
 
 # --- 1. ONLY_AUTHORIZED is actually mounted on this container ------------
 # Read from the live web-ui process's own environment inside the container,
@@ -134,9 +144,9 @@ only_authorized="$(webtor_exec sh -c "tr '\\0' '\\n' < /proc/$webui_pid/environ 
 assert_eq "$only_authorized" "ONLY_AUTHORIZED=true" "web-ui process env ONLY_AUTHORIZED (self-hosted's default -- if this ever reads false the assertion below is not testing what its comment claims)"
 
 # --- 2. Credentialed PROPFIND succeeds and lists the real root shape -----
-# Depth 1 on the alias root lists RootDirectory's four virtual top-level
-# dirs (docs/webdav.md) -- this is WebDAV's actual content shape, not just
-# "some XML came back".
+# Depth 1 on the alias root lists RootDirectory's virtual top-level dirs
+# (docs/webdav.md; see assert_root_names) -- this is WebDAV's actual content
+# shape, not just "some XML came back".
 resp="$(propfind "$webdav_url" 1)"
 split_status "$resp"
 assert_eq "$STATUS" "207" "credentialed PROPFIND Depth:1 on WebDAV root status"
@@ -153,9 +163,9 @@ root = ET.fromstring(sys.stdin.read())
 print(' '.join(sorted(e.text for e in root.findall('.//d:response/d:propstat/d:prop/d:displayname', ns))))
 " 2>&1)" || fail "credentialed PROPFIND response is not well-formed WebDAV multistatus XML: $names
   body was: $BODY"
-assert_eq "$names" "all movies series torrents" "credentialed PROPFIND root displayname set"
+assert_root_names "$names" "credentialed PROPFIND root displayname set"
 
-echo "PASS-detail: credentialed PROPFIND on $webdav_url returned 207 with the four root dirs"
+echo "PASS-detail: credentialed PROPFIND on $webdav_url returned 207 with the root dirs ($names)"
 
 # --- 3. Uncredentialed request is rejected, bare status, no XML ----------
 # Hits the underlying route directly (bypassing the /s/<code> alias, which
@@ -276,7 +286,7 @@ root = ET.fromstring(sys.stdin.read())
 print(' '.join(sorted(e.text for e in root.findall('.//d:response/d:propstat/d:prop/d:displayname', ns))))
 " 2>&1)" || fail "closed-instance credentialed PROPFIND response is not well-formed WebDAV multistatus XML: $closed_names
   body was: $BODY"
-assert_eq "$closed_names" "all movies series torrents" "closed-instance credentialed PROPFIND root displayname set"
+assert_root_names "$closed_names" "closed-instance credentialed PROPFIND root displayname set"
 
 # 5d. Both directions on the closed instance: the same request with no
 # token/cookie at all must NOT reach the surface. This is the negative
