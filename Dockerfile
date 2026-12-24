@@ -13,7 +13,7 @@ FROM ghcr.io/webtor-io/external-proxy:master@sha256:0467ae47db9ea0fece5f7861573a
 FROM ghcr.io/webtor-io/torrent-web-seeder:master@sha256:68dff8c2bf3dd6d67954f9ebc1fa2334dffab1c2ccb70a0354a135a5506c92d3 AS torrent-web-seeder
 FROM ghcr.io/webtor-io/torrent-web-seeder-cleaner:main@sha256:d839cc3bb114ef1c1c2718bcbc8a490d75a4deca6207d569d23e6163485a78f8 AS torrent-web-seeder-cleaner
 FROM ghcr.io/webtor-io/link-seeder:main@sha256:8f19368b19702ffa299a11fd49bb75d5ae7d753c21a76fc5d8925d6e032cde9a AS link-seeder
-FROM ghcr.io/webtor-io/content-transcoder:master@sha256:cb90d9b24d796c3bcc2c59d48e44475f91f93874286d5a326035dd9b3b21ded0 AS content-transcoder
+FROM ghcr.io/webtor-io/content-transcoder:master@sha256:c0f1de5d2ef4e45276ed3fe518647845ab8910cc19872969e0ba1659f3e1b95d AS content-transcoder
 FROM ghcr.io/webtor-io/content-prober:master@sha256:1acbdaba3ac2b7a2a1aad0353e36a192140cbe64562db8bfe7964863974b6fd3 AS content-prober
 FROM ghcr.io/webtor-io/torrent-archiver:master@sha256:02b2d0d7dcdd5c4f3391a2f7d3f47a324b525476c668d5dbad1f104a5c3b3aca AS torrent-archiver
 FROM ghcr.io/webtor-io/srt2vtt:master@sha256:084bc8b1810768242a6c986345f7b7e0e5b162921333b4114241605e3a6cfa86 AS srt2vtt
