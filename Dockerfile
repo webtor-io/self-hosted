@@ -23,7 +23,7 @@ FROM ghcr.io/webtor-io/torrent-http-proxy:master@sha256:101b43eebf7119575a05dcaf
 FROM ghcr.io/webtor-io/rest-api:main@sha256:514e475abfdf418554b30dce445abf4c52550ecc6d2ec61d2ae754a8b5b793cd AS rest-api
 FROM ghcr.io/webtor-io/web-ui:main@sha256:f16ae6218d728bf72b423746bf1dee5e8163b80944521eae888d0f444c6d2738 AS web-ui
 FROM ghcr.io/webtor-io/nginx-vod:main@sha256:8a86365563d6f0312d9d542a56997375681b6ed808f3f2b0bc02fc280e422033 AS nginx-vod
-FROM ghcr.io/webtor-io/vault:main@sha256:d668e0095414e628bca41d11499884631a26adf2c859470319d0e6d442f2a258 AS vault
+FROM ghcr.io/webtor-io/vault:main@sha256:843f24fc5d95fc668480cffcc1b3b124ccf205ecd129fa9fff9a6803376f0937 AS vault
 
 # Not a webtor component: the S3 gateway backing /storage. Apache 2.0, one
 # static binary, and its posix backend keeps objects as ordinary files so a
