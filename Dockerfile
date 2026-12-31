@@ -20,7 +20,7 @@ FROM ghcr.io/webtor-io/srt2vtt:master@sha256:084bc8b1810768242a6c986345f7b7e0e5b
 FROM ghcr.io/webtor-io/subtitle-translate:master@sha256:2deca8ec2d1c1f765c4a728df438605ecc1b3bbf71da0d782f46c294f01ba784 AS subtitle-translate
 FROM ghcr.io/webtor-io/video-info:master@sha256:3636f700b50463351b5e97f181d49d03ece6b74379ee6f48f69208857ccae216 AS video-info
 FROM ghcr.io/webtor-io/torrent-http-proxy:master@sha256:101b43eebf7119575a05dcaf3d74b8ab05d6ae6f341b03420452e69a16d944cf AS torrent-http-proxy
-FROM ghcr.io/webtor-io/rest-api:main@sha256:514e475abfdf418554b30dce445abf4c52550ecc6d2ec61d2ae754a8b5b793cd AS rest-api
+FROM ghcr.io/webtor-io/rest-api:main@sha256:69436fed69295ce700c7eae4ddfe9eac0d9f723cd013c80a5d9c77a10182792f AS rest-api
 FROM ghcr.io/webtor-io/web-ui:main@sha256:1276c1c01927c3cf2aa6badbeaef15d03a256845a254a6baa7549307464b2286 AS web-ui
 FROM ghcr.io/webtor-io/nginx-vod:main@sha256:8a86365563d6f0312d9d542a56997375681b6ed808f3f2b0bc02fc280e422033 AS nginx-vod
 FROM ghcr.io/webtor-io/vault:main@sha256:af021210df651d1063958815f2fa4c490f439a692b260f36a343c0d3c85687a9 AS vault
